@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "UniFood",
+    "slug": "unifood",
+    "scheme": "unifood",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-router"
+    ],
+    "icon": "./assets/logo.png",
+    "android": {
+      "package": "com.unifood.app"
+    }
+  }
+}

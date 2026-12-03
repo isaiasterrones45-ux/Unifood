@@ -1,0 +1,46 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { Pressable, View } from 'react-native';
+import { Box, Btn, Header, Row, Screen, T } from '../../components/ui';
+import { c } from '../../constants/theme';
+import { useStore } from '../../data/store';
+
+export default function Carrito() {
+  const r = useRouter();
+  const { cart, total, setQty, remove } = useStore();
+  return (
+    <Screen>
+      <Header title="Carrito" />
+      {!cart.length && <T color={c.gray}>Tu carrito está vacío.</T>}
+      {cart.map(l => (
+        <Box key={l.key}>
+          <Row>
+            <View style={{ flex: 1 }}>
+              <T b size={17}>{l.name}</T>
+              {l.extras.length > 0 && <T size={13} color={c.gray}>+ {l.extras.join(', ')}</T>}
+            </View>
+            <Pressable onPress={() => remove(l.key)}><Ionicons name="trash" size={22} color={c.orange} /></Pressable>
+          </Row>
+          <Row>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+              <Pressable onPress={() => setQty(l.key, -1)}><Ionicons name="remove-circle" size={30} color={c.green} /></Pressable>
+              <T b size={18}>{l.qty}</T>
+              <Pressable onPress={() => setQty(l.key, 1)}><Ionicons name="add-circle" size={30} color={c.green} /></Pressable>
+            </View>
+            <T b size={18}>${l.unit * l.qty}</T>
+          </Row>
+        </Box>
+      ))}
+      {cart.length > 0 && (
+        <>
+          <Box>
+            <Row><T>Subtotal</T><T>${total}</T></Row>
+            <Row><T>Descuento dentro de la universidad</T><T>$0</T></Row>
+            <Row><T b size={20}>Total</T><T b size={20} color={c.orange}>${total}</T></Row>
+          </Box>
+          <Btn title="Continuar con el pago" onPress={() => r.push('/alumno/pagos')} />
+        </>
+      )}
+    </Screen>
+  );
+}
