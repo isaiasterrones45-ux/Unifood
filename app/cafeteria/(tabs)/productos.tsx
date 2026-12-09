@@ -8,7 +8,7 @@ import { useStore } from '../../../data/store';
 // La cafetería controla qué se puede pedir: agotado, promoción y precio.
 // Los cambios se reflejan al instante en la app del alumno.
 export default function ProductosCafeteria() {
-  const { products, patchProduct } = useStore();
+  const { baseProducts: products, promos, patchProduct } = useStore();
   const agotados = products.filter(p => p.soldOut).length;
   return (
     <Screen>
@@ -32,10 +32,11 @@ export default function ProductosCafeteria() {
             <T>Disponible</T>
             <Switch value={!p.soldOut} onValueChange={v => patchProduct(p.id, { soldOut: !v })} trackColor={{ true: c.green, false: '#CCCCCC' }} thumbColor={c.white} />
           </Row>
-          <Row>
-            <T>En promoción</T>
-            <Switch value={!!p.promo} onValueChange={v => patchProduct(p.id, { promo: v })} trackColor={{ true: c.orange, false: '#CCCCCC' }} thumbColor={c.white} />
-          </Row>
+          {promos.some(x => x.productId === p.id && x.active) && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Ionicons name="pricetag" size={16} color={c.orange} /><T size={13} b color={c.orange}>Tiene una promoción activa (se administra en Promos)</T>
+            </View>
+          )}
         </Box>
       ))}
     </Screen>

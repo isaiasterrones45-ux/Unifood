@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import { Box, Btn, Header, Screen, T } from '../../components/ui';
 import { c } from '../../constants/theme';
+import { estadoCafeteria } from '../../constants/horario';
 import { useStore } from '../../data/store';
 
 const METHODS = [
@@ -14,11 +15,18 @@ const METHODS = [
 
 export default function Pagos() {
   const r = useRouter();
-  const { cart, user, placeOrder } = useStore();
+  const { cart, user, placeOrder, testMode } = useStore();
   const [m, setM] = useState<string>('Transferencia');
-  const pagar = () => {
+  const [busy, setBusy] = useState(false);
+  const pagar = async () => {
+    if (busy) return;
     if (!cart.length) return Alert.alert('Tu carrito está vacío');
-    const id = placeOrder(m);
+    const e = estadoCafeteria();
+    if (!e.abierta && !testMode) return Alert.alert('Cafetería cerrada', `${e.msg}.\n\nSolo se reciben pedidos de lunes a viernes de 7:30 AM a 3:00 PM.`);
+    setBusy(true);
+    const id = await placeOrder(m);
+    setBusy(false);
+    if (!id) return Alert.alert('No se pudo enviar el pedido', 'Revisa tu conexión a internet e intenta de nuevo.');
     r.replace({ pathname: '/alumno/confirmado', params: { id } });
   };
   return (
@@ -39,7 +47,7 @@ export default function Pagos() {
           <T>Concepto: UniFood + {user.name}</T>
         </Box>
       )}
-      <Btn title="Pagar" onPress={pagar} />
+      <Btn title={busy ? 'Enviando pedido...' : 'Pagar'} onPress={pagar} />
     </Screen>
   );
 }

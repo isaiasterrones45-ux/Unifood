@@ -1,8 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
+import { Ionicons } from '@expo/vector-icons';
 import { Alert, View } from 'react-native';
 import { Box, Btn, Field, Header, Pill, Row, Screen, Stars, T } from '../../../components/ui';
-import { c, statusLabel, STATUS_COLOR } from '../../../constants/theme';
+import { c, statusLabel, STATUS_COLOR, STATUS_ICON } from '../../../constants/theme';
 import { Line, Order, useStore } from '../../../data/store';
 
 // Reseña de un producto del pedido. Solo aparece cuando el pedido ya fue entregado.
@@ -38,10 +39,12 @@ function LineReview({ o, l }: { o: Order; l: Line }) {
   );
 }
 
+const STEPS = ['Nuevo', 'En preparación', 'Listo', 'Entregado'] as const;
+
 export default function DetallePedido() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const r = useRouter();
-  const { orders } = useStore();
+  const { orders, update } = useStore();
   const o = orders.find(x => x.id === id);
   if (!o) return <Screen><Header title="Pedido" /><T>No se encontró el pedido.</T></Screen>;
 
@@ -50,9 +53,28 @@ export default function DetallePedido() {
       <Header title="Detalle del pedido" />
       <Row>
         <T b size={22}>#{o.id}</T>
-        <Pill text={statusLabel(o.status)} color={STATUS_COLOR[o.status]} />
+        <Pill text={statusLabel(o.status)} color={STATUS_COLOR[o.status]} icon={STATUS_ICON[o.status]} />
       </Row>
       <T color={c.gray}>{o.date}</T>
+      {o.status !== 'Cancelado' && (
+        <Box>
+          <T b>Seguimiento</T>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            {STEPS.map((st, i) => {
+              const cur = STEPS.indexOf(o.status as any);
+              const done = i <= cur;
+              return (
+                <View key={st} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
+                  <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? STATUS_COLOR[st] : '#E4E4E4' }}>
+                    <Ionicons name={STATUS_ICON[st]} size={20} color={done ? c.white : c.gray} />
+                  </View>
+                  <T size={11} b={i === cur} color={done ? c.dark : c.gray} style={{ textAlign: 'center' }}>{statusLabel(st)}</T>
+                </View>
+              );
+            })}
+          </View>
+        </Box>
+      )}
       <Box>
         <T b>Productos</T>
         {o.lines.map(l => (
@@ -77,8 +99,20 @@ export default function DetallePedido() {
       )}
       {o.status === 'Cancelado' && (
         <View style={{ backgroundColor: c.red, borderRadius: 16, padding: 16 }}>
-          <T b color={c.white}>La cafetería canceló este pedido. Si ya pagaste, acércate a la cafetería para aclararlo.</T>
+          <T b color={c.white}>{o.cancelledBy === 'alumno' ? 'Cancelaste este pedido.' : 'La cafetería canceló este pedido. Si ya pagaste, acércate a la cafetería para aclararlo.'}</T>
         </View>
+      )}
+      {o.status === 'Nuevo' && (
+        <Btn
+          title="Cancelar pedido"
+          kind="ghost"
+          onPress={() =>
+            Alert.alert('Cancelar pedido', `¿Seguro que quieres cancelar el pedido #${o.id}? Solo puedes cancelarlo mientras siga pendiente.`, [
+              { text: 'No', style: 'cancel' },
+              { text: 'Sí, cancelar', style: 'destructive', onPress: () => update(o.id, { status: 'Cancelado', cancelledBy: 'alumno' }) },
+            ])
+          }
+        />
       )}
       {o.status === 'Entregado' && (
         <>

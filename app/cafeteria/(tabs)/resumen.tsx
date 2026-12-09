@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { View } from 'react-native';
+import { Switch, View } from 'react-native';
 import { Box, Btn, Header, Row, Screen, T } from '../../../components/ui';
 import { c } from '../../../constants/theme';
 import { useStore } from '../../../data/store';
@@ -13,7 +13,7 @@ const Stat = ({ label, value, color = c.dark }: { label: string; value: string; 
 
 export default function Resumen() {
   const r = useRouter();
-  const { orders, reviews } = useStore();
+  const { orders, reviews, testMode, setTestMode, logout } = useStore();
   const entregados = orders.filter(o => o.status === 'Entregado');
   const enCurso = orders.filter(o => ['Nuevo', 'En preparación', 'Listo'].includes(o.status));
   const ventas = entregados.reduce((a, o) => a + o.total, 0);
@@ -55,7 +55,17 @@ export default function Resumen() {
           </View>
         )) : <T color={c.gray}>Aún no hay ventas.</T>}
       </Box>
-      <Btn title="Salir del panel" kind="ghost" onPress={() => r.replace('/')} />
+      <T b size={18}>Horario de pedidos</T>
+      <Box>
+        <Row>
+          <View style={{ flex: 1 }}>
+            <T b>Recibir pedidos fuera de horario</T>
+            <T size={12} color={c.gray}>Modo de prueba. Normalmente los alumnos solo pueden pedir de lunes a viernes, 7:30 AM a 3:00 PM.</T>
+          </View>
+          <Switch value={testMode} onValueChange={setTestMode} trackColor={{ true: c.orange, false: '#CCCCCC' }} thumbColor={c.white} />
+        </Row>
+      </Box>
+      <Btn title="Cerrar sesión" kind="ghost" onPress={() => { r.replace('/'); logout(); }} />
     </Screen>
   );
 }

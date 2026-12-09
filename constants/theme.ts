@@ -23,5 +23,20 @@ export const STATUS_COLOR: Record<string, string> = {
   Cancelado: c.red,
 };
 
-// Lo que ve el alumno: "Nuevo" para la cafetería es "Enviado" para el alumno.
-export const statusLabel = (s: string) => (s === 'Nuevo' ? 'Enviado' : s);
+export const STATUS_ICON: Record<string, any> = {
+  Nuevo: 'hourglass',
+  'En preparación': 'flame',
+  Listo: 'bag-check',
+  Entregado: 'checkmark-done-circle',
+  Cancelado: 'close-circle',
+};
+
+// Nombres de estado que ve el alumno.
+const LABELS: Record<string, string> = {
+  Nuevo: 'Pendiente',
+  'En preparación': 'En preparación',
+  Listo: 'Listo para recoger',
+  Entregado: 'Completado',
+  Cancelado: 'Cancelado',
+};
+export const statusLabel = (s: string) => LABELS[s] ?? s;

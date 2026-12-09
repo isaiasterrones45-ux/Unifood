@@ -5,7 +5,9 @@ export type Art =
 export type Extra = { n: string; p: number };
 export type Product = {
   id: string; name: string; price: number; desc: string; cat: Cat;
-  promo?: boolean;
+  promo?: boolean;       // lo calcula la tienda: true cuando hay una promoción activa
+  oldPrice?: number;     // precio original (solo con promoción activa)
+  discount?: number;     // porcentaje de descuento (solo con promoción activa)
   top?: boolean;      // sale en "Lo más pedido" del inicio
   soldOut?: boolean;  // lo marca la cafetería cuando se acaba
   art?: Art;          // ilustración minimalista (components/ProductArt.tsx)

@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
+import { Tabs, useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { Vibration } from 'react-native';
 import { c } from '../../../constants/theme';
@@ -8,7 +8,14 @@ import { useStore } from '../../../data/store';
 const icon = (name: any) => ({ tabBarIcon: ({ color, size }: { color: string; size: number }) => <Ionicons name={name} color={color} size={size} /> });
 
 export default function CafeTabs() {
-  const { orders } = useStore();
+  const r = useRouter();
+  const { orders, loggedIn, role } = useStore();
+
+  // Solo entra el personal de cafetería.
+  useEffect(() => {
+    if (!loggedIn || role === 'student') r.replace('/cafeteria');
+  }, [loggedIn, role]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const nuevos = orders.filter(o => o.status === 'Nuevo').length;
   const prev = useRef(nuevos);
 
@@ -22,6 +29,7 @@ export default function CafeTabs() {
     <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: c.orange, tabBarInactiveTintColor: '#CFE3D8', tabBarStyle: { backgroundColor: c.green } }}>
       <Tabs.Screen name="pedidos" options={{ title: 'Pedidos', tabBarBadge: nuevos > 0 ? nuevos : undefined, ...icon('receipt') }} />
       <Tabs.Screen name="productos" options={{ title: 'Productos', ...icon('restaurant') }} />
+      <Tabs.Screen name="promos" options={{ title: 'Promos', ...icon('pricetags') }} />
       <Tabs.Screen name="resenas" options={{ title: 'Reseñas', ...icon('chatbubbles') }} />
       <Tabs.Screen name="resumen" options={{ title: 'Resumen', ...icon('stats-chart') }} />
     </Tabs>

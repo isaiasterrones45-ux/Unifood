@@ -1,13 +1,20 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 import { Box, Btn, Header, Row, Screen, T } from '../../components/ui';
 import { c } from '../../constants/theme';
+import { estadoCafeteria } from '../../constants/horario';
 import { useStore } from '../../data/store';
 
 export default function Carrito() {
   const r = useRouter();
-  const { cart, total, setQty, remove } = useStore();
+  const { cart, total, setQty, remove, testMode } = useStore();
+  const e = estadoCafeteria();
+  const cerrada = !e.abierta && !testMode;
+  const continuar = () => {
+    if (cerrada) return Alert.alert('Cafetería cerrada', `${e.msg}.\n\nSolo se reciben pedidos en horario de atención: lunes a viernes de 7:30 AM a 3:00 PM.`);
+    r.push('/alumno/pagos');
+  };
   return (
     <Screen>
       <Header title="Carrito" />
@@ -31,6 +38,15 @@ export default function Carrito() {
           </Row>
         </Box>
       ))}
+      {cart.length > 0 && cerrada && (
+        <View style={{ backgroundColor: c.red, borderRadius: 14, padding: 14, flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+          <Ionicons name="time" size={26} color={c.white} />
+          <View style={{ flex: 1 }}>
+            <T b color={c.white}>La cafetería está cerrada</T>
+            <T size={13} color={c.white}>{e.msg}. Puedes armar tu carrito, pero solo podrás pagar en horario de atención.</T>
+          </View>
+        </View>
+      )}
       {cart.length > 0 && (
         <>
           <Box>
@@ -38,7 +54,7 @@ export default function Carrito() {
             <Row><T>Descuento dentro de la universidad</T><T>$0</T></Row>
             <Row><T b size={20}>Total</T><T b size={20} color={c.orange}>${total}</T></Row>
           </Box>
-          <Btn title="Continuar con el pago" onPress={() => r.push('/alumno/pagos')} />
+          <Btn title="Continuar con el pago" onPress={continuar} />
         </>
       )}
     </Screen>

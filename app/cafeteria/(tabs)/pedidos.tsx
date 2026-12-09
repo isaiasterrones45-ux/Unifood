@@ -59,7 +59,7 @@ function OrderCard({ o }: { o: Order }) {
   const cancelar = () =>
     Alert.alert('Cancelar pedido', `¿Cancelar el pedido #${o.id}? El alumno verá que fue cancelado.`, [
       { text: 'No', style: 'cancel' },
-      { text: 'Sí, cancelar', style: 'destructive', onPress: () => update(o.id, { status: 'Cancelado' }) },
+      { text: 'Sí, cancelar', style: 'destructive', onPress: () => update(o.id, { status: 'Cancelado', cancelledBy: 'cafeteria' }) },
     ]);
 
   return (

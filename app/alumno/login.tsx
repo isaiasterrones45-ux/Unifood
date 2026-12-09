@@ -7,13 +7,18 @@ import { useStore } from '../../data/store';
 
 export default function Login() {
   const r = useRouter();
-  const { setUser } = useStore();
+  const { login } = useStore();
   const [email, setEmail] = useState('');
   const [pass, setPass] = useState('');
-  const entrar = () => {
+  const [busy, setBusy] = useState(false);
+  const entrar = async () => {
+    if (busy) return;
     if (!email.trim() || !pass) return Alert.alert('Escribe tu correo y contraseña');
-    setUser({ name: email.trim().split('@')[0], email: email.trim() });
-    r.replace('/alumno/home'); // sin backend: no valida la contraseña todavía
+    setBusy(true);
+    const error = await login(email, pass);
+    setBusy(false);
+    if (error) return Alert.alert(error);
+    r.replace('/alumno/home');
   };
   return (
     <Screen center>
@@ -22,7 +27,7 @@ export default function Login() {
       <Field placeholder="Correo" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} />
       <Field placeholder="Contraseña" value={pass} onChangeText={setPass} secureTextEntry autoCapitalize="none" />
       <T size={14} color={c.green} style={{ alignSelf: 'flex-end' }}>¿Olvidaste tu contraseña?</T>
-      <Btn title="Iniciar sesión" onPress={entrar} />
+      <Btn title={busy ? 'Entrando...' : 'Iniciar sesión'} onPress={entrar} />
       <T>¿No tienes cuenta?</T>
       <Btn title="Regístrate" kind="ghost" onPress={() => r.push('/alumno/registro')} />
     </Screen>

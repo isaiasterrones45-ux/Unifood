@@ -3,7 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import { ProductArt } from '../../../components/ProductArt';
-import { Box, Btn, Header, Row, Screen, Stars, T } from '../../../components/ui';
+import { Box, Btn, DiscountBadge, Header, PriceTag, Row, Screen, Stars, T } from '../../../components/ui';
 import { c } from '../../../constants/theme';
 import { ratingOf, useStore } from '../../../data/store';
 
@@ -31,7 +31,13 @@ export default function Producto() {
           <Ionicons name={fav ? 'heart' : 'heart-outline'} size={28} color={c.orange} />
         </Pressable>
       </View>
-      <Row><T b size={24}>{p.name}</T><T b size={22} color={c.orange}>${p.price}</T></Row>
+      <Row>
+        <View style={{ flex: 1, gap: 4 }}>
+          <T b size={24}>{p.name}</T>
+          {p.discount ? <View style={{ flexDirection: 'row' }}><DiscountBadge pct={p.discount} big /></View> : null}
+        </View>
+        <PriceTag p={p} size={22} />
+      </Row>
       {rt.count > 0 ? <T color={c.orange}>★ {rt.avg.toFixed(1)} · {rt.count} reseña{rt.count > 1 ? 's' : ''}</T> : null}
       <T color={c.gray}>{p.desc}</T>
       <Row>

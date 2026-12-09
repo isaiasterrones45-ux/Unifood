@@ -13,7 +13,7 @@ export default function Home() {
   const promo = products.find(p => p.promo && !p.soldOut);
   return (
     <Screen>
-      <Header title={`Hola, ${user.name}!`} back={false} cart />
+      <Header title={`Hola, ${user.name.split(' ')[0]}!`} back={false} cart />
       <T color={c.gray}>¿Qué se te antoja hoy?</T>
       <Pressable onPress={() => r.push('/alumno/menu')} style={{ flexDirection: 'row', gap: 8, backgroundColor: c.white, borderRadius: 14, padding: 14, alignItems: 'center' }}>
         <Ionicons name="search" size={20} color={c.gray} /><T color={c.gray}>Buscar comida...</T>
@@ -22,7 +22,7 @@ export default function Home() {
         <Pressable onPress={() => r.push('/alumno/promos')} style={{ backgroundColor: c.orange, borderRadius: 18, padding: 20, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <View style={{ flex: 1, gap: 4 }}>
             <T b size={22} color={c.white}>¡Promoción del día!</T>
-            <T color={c.white}>{promo.name} a solo ${promo.price}</T>
+            <T color={c.white}>{promo.name} a solo ${promo.price}{promo.discount ? ` (-${promo.discount}%)` : ''}</T>
           </View>
           <ProductArt art={promo.art} cat={promo.cat} size={64} />
         </Pressable>
